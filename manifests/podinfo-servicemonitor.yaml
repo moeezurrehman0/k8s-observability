@@ -1,0 +1,15 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: podinfo
+  namespace: demo
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: podinfo   # must match the Service's labels
+  namespaceSelector:
+    matchNames: [demo]
+  endpoints:
+    - port: http                        # the Service port's NAME
+      path: /metrics
+      interval: 15s
