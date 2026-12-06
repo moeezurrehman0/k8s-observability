@@ -1,0 +1,14 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: homelab-recording
+  namespace: monitoring
+spec:
+  groups:
+    - name: homelab.recording
+      interval: 30s
+      rules:
+        - record: namespace:container_cpu_usage:sum_rate5m
+          expr: sum by (namespace) (rate(container_cpu_usage_seconds_total{container!=""}[5m]))
+        - record: instance:node_memory_used:ratio
+          expr: 1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes
