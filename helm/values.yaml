@@ -17,3 +17,32 @@ grafana:
       label: grafana_dashboard
       labelValue: "1"
       searchNamespace: ALL
+
+alertmanager:
+  alertmanagerSpec:
+    secrets:
+      - alertmanager-discord
+  config:
+    global:
+      resolve_timeout: 5m
+    route:
+      receiver: "null"
+      group_by: [alertname, namespace]
+      group_wait: 30s
+      group_interval: 5m
+      repeat_interval: 4h
+      routes:
+        - receiver: "null"            # Watchdog always fires on purpose; don't post it
+          matchers: ['alertname = "Watchdog"']
+        - receiver: discord
+          matchers: ['severity =~ "warning|critical"']
+    inhibit_rules:
+      - source_matchers: ['severity = "critical"']
+        target_matchers: ['severity =~ "warning|info"']
+        equal: [namespace, alertname]
+    receivers:
+      - name: "null"
+      - name: discord
+        discord_configs:
+          - webhook_url_file: /etc/alertmanager/secrets/alertmanager-discord/webhook-url
+            send_resolved: true

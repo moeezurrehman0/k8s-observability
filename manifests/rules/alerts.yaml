@@ -1,0 +1,24 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: homelab-alerts
+  namespace: monitoring
+spec:
+  groups:
+    - name: homelab.alerts
+      rules:
+        - alert: PodinfoDown
+          expr: absent(up{namespace="demo", service="podinfo"} == 1)
+          for: 1m
+          labels:
+            severity: critical
+          annotations:
+            summary: "podinfo has no healthy targets"
+            description: "No podinfo pod has answered a scrape for 1 minute."
+        - alert: NodeMemoryHigh
+          expr: instance:node_memory_used:ratio > 0.90
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Node {{ $labels.instance }} memory above 90%"
